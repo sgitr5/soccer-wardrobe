@@ -297,7 +297,7 @@ let lifting=false;
 // 잔디 위 선수 핀: 잡으면 따라오고, 놓으면 용수철처럼 제자리로 돌아간다. 잔디 밖으로는 나가지 않는다
 {const S=new WeakMap,H=new Map,at=(e,s)=>{e.style.transform=s.x||s.y?`translate3d(${s.x}px,${s.y}px,0)`:''};
 const back=(e,s)=>{let t=performance.now();if(matchMedia('(prefers-reduced-motion:reduce)').matches){s.x=s.y=0;return at(e,s)}
- const run=n=>{for(let d=Math.min(n-t,40)/1000,h;d>0;d-=h){h=Math.min(d,.004);s.u+=(-260*s.x-9*s.u)*h;s.v+=(-260*s.y-9*s.v)*h;s.x+=s.u*h;s.y+=s.v*h}t=n;
+ const run=n=>{for(let d=Math.min(n-t,40)/1000,h;d>0;d-=h){h=Math.min(d,.004);s.u+=(-260*s.x-14.5*s.u)*h;s.v+=(-260*s.y-14.5*s.v)*h;s.x+=s.u*h;s.y+=s.v*h}t=n;
   if(Math.hypot(s.x,s.y)<.3&&Math.hypot(s.u,s.v)<6){s.x=s.y=0;s.r=0;return at(e,s)}at(e,s);s.r=e.isConnected?requestAnimationFrame(run):0};s.r=requestAnimationFrame(run)};
 document.addEventListener('pointerdown',e=>{const p=e.target.closest('.pn');if(!p||e.button||p.classList.contains('on'))return;let s=S.get(p);if(!s)S.set(p,s={x:0,y:0,u:0,v:0,r:0});cancelAnimationFrame(s.r);s.u=s.v=0;
  const a=p.getBoundingClientRect(),b=p.closest('.pitch').getBoundingClientRect();p.classList.add('on');try{p.setPointerCapture(e.pointerId)}catch{}
