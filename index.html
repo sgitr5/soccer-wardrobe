@@ -79,7 +79,8 @@ sup button:hover,sup button[aria-expanded=true]{opacity:1;text-decoration:underl
 .pitch svg{position:absolute;inset:0;width:100%;height:100%}
 .row{display:flex;justify-content:space-around;position:relative}
 .row div{flex:1;text-align:center;font-size:0.8125rem;line-height:1.25;font-weight:600}
-.row div::before{content:"";display:block;width:24px;height:24px;border-radius:50%;margin:0 auto 4px;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%);border:2px solid #fafafa}
+.pn{display:inline-block;position:relative;vertical-align:top;max-width:100%;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.pn.on{cursor:grabbing;z-index:1}
+.pn::before{content:"";display:block;width:24px;height:24px;border-radius:50%;margin:0 auto 4px;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%);border:2px solid #fafafa}
 .cap{font-size:0.875rem;margin-top:8px}
 @media(max-width:720px){.hero .in{grid-template-columns:minmax(0,1fr)}}
 .tabs{position:sticky;top:calc(var(--hh,56px) - 1px);z-index:3;background:var(--bg);border-bottom:1px solid var(--rule);display:flex;gap:4px;overflow-x:auto;padding-block:0!important}
@@ -258,7 +259,7 @@ function team(t){const m=nextOf(t),r=RIV[t.riv],my=store.get()===t.id,rest=t.mat
  return `<section class="hero w"${t.light?` style="background:${t.light}"`:''}><div class="in"><div><p class="sub" style="margin:0">${t.city} · ${t.ground} · ${t.born}년 창단</p><h1>${t.ko}</h1><p style="margin:8px 0 0">${t.league} ${t.table[0]}, ${f(t.table[1])}</p>
  ${m?`<div class="next"><p style="margin:0;font-weight:600">다음 경기 · ${kst(m.t)} · ${status(m)}</p><div class="vs big">${m.h} <i>vs</i> ${m.w}${f(m.src)}</div>${prob(m,t,1)}${m.pn?`<p class="sub" style="margin:4px 0 0">${m.pn}</p>`:''}</div>`:`<div class="next"><p>등록된 다음 경기가 없습니다. 일정 갱신이 필요합니다.</p></div>`}
  <button class="star" data-star="${t.id}" aria-pressed="${my}">${my?'내 팀으로 고정됨':'내 팀으로 고정'}</button></div>
- <div><div class="pitch"><svg viewBox="0 0 100 115" preserveAspectRatio="none" fill="none" stroke="#fafafa" stroke-opacity=".55" stroke-width=".5"><rect x="3" y="3" width="94" height="109"/><path d="M3 57.5H97M25 112V95H75V112M25 3V20H75V3"/><ellipse cx="50" cy="57.5" rx="13" ry="13"/></svg>${t.xi.r.map(x=>`<div class="row">${x.map(n=>`<div>${n}</div>`).join('')}</div>`).join('')}</div><p class="cap">최근 선발 ${t.xi.f}${t.xi.guess?' (대형은 추정)':''}, ${t.xi.vs}${f(t.xi.src)}</p></div></div></section>
+ <div><div class="pitch"><svg viewBox="0 0 100 115" preserveAspectRatio="none" fill="none" stroke="#fafafa" stroke-opacity=".55" stroke-width=".5"><rect x="3" y="3" width="94" height="109"/><path d="M3 57.5H97M25 112V95H75V112M25 3V20H75V3"/><ellipse cx="50" cy="57.5" rx="13" ry="13"/></svg>${t.xi.r.map(x=>`<div class="row">${x.map(n=>`<div><span class="pn">${n}</span></div>`).join('')}</div>`).join('')}</div><p class="cap">최근 선발 ${t.xi.f}${t.xi.guess?' (대형은 추정)':''}, ${t.xi.vs}${f(t.xi.src)}</p></div></div></section>
  <nav class="tabs w" aria-label="이 페이지 안에서 이동">${[['games','경기'],['story','역사'],['people','감독·선수'],['rival','라이벌'],['news','뉴스']].map(x=>`<a href="#" data-go="${x[0]}">${x[1]}</a>`).join('')}</nav>
  <section class="w" id="games"><h2>경기</h2><div class="two"><div><h3 style="margin-bottom:14px">최근 다섯 경기${f(t.formSrc)}</h3><div class="form">${t.form.map(x=>`<div><b class="${x[0]}">${x[0]}</b>${x[2]}<br>${x[1]}</div>`).join('')}</div></div><div><h3 style="margin-bottom:8px">이어지는 일정</h3><ul class="tl">${rest.map(x=>`<li style="grid-template-columns:minmax(0,1fr) auto"><span><strong>${x.h} <i>vs</i> ${x.w}</strong>${f(x.src)}</span><span class="sub">${x.c?x.c+' · ':''}${kst(x.t)}</span></li>`).join('')||'<li>등록된 일정이 없습니다.</li>'}</ul></div></div></section>
  <section class="w soft" id="story"><h2>${t.story[0]}</h2><div class="two"><div>${t.story.slice(1).map(x=>`<p style="font-size:1.0625rem">${f(x)}</p>`).join('')}</div><ol class="tl">${t.line.map(x=>`<li><b>${x[0]}</b><span>${f(x[1])}</span></li>`).join('')}</ol></div></section>
@@ -293,6 +294,17 @@ addEventListener('scroll',railSync,{passive:true});addEventListener('resize',rai
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px')).observe($('header'));
 // 손가락으로 유니폼을 고르면, 커서를 올렸을 때와 같은 모션을 보여 준 뒤 넘어간다. 이미 올라가 있으면 바로 넘어간다
 let lifting=false;
+// 잔디 위 선수 핀: 잡으면 따라오고, 놓으면 용수철처럼 제자리로 돌아간다. 잔디 밖으로는 나가지 않는다
+{const S=new WeakMap,H=new Map,at=(e,s)=>{e.style.transform=s.x||s.y?`translate3d(${s.x}px,${s.y}px,0)`:''};
+const back=(e,s)=>{let t=performance.now();if(matchMedia('(prefers-reduced-motion:reduce)').matches){s.x=s.y=0;return at(e,s)}
+ const run=n=>{for(let d=Math.min(n-t,40)/1000,h;d>0;d-=h){h=Math.min(d,.004);s.u+=(-260*s.x-9*s.u)*h;s.v+=(-260*s.y-9*s.v)*h;s.x+=s.u*h;s.y+=s.v*h}t=n;
+  if(Math.hypot(s.x,s.y)<.3&&Math.hypot(s.u,s.v)<6){s.x=s.y=0;s.r=0;return at(e,s)}at(e,s);s.r=e.isConnected?requestAnimationFrame(run):0};s.r=requestAnimationFrame(run)};
+document.addEventListener('pointerdown',e=>{const p=e.target.closest('.pn');if(!p||e.button||p.classList.contains('on'))return;let s=S.get(p);if(!s)S.set(p,s={x:0,y:0,u:0,v:0,r:0});cancelAnimationFrame(s.r);s.u=s.v=0;
+ const a=p.getBoundingClientRect(),b=p.closest('.pitch').getBoundingClientRect();p.classList.add('on');try{p.setPointerCapture(e.pointerId)}catch{}
+ H.set(e.pointerId,{p,s,X:e.clientX-s.x,Y:e.clientY-s.y,l:b.left-a.left+s.x,r:b.right-a.right+s.x,t:b.top-a.top+s.y,b:b.bottom-a.bottom+s.y})});
+document.addEventListener('pointermove',e=>{const h=H.get(e.pointerId);if(!h)return;h.s.x=Math.max(h.l,Math.min(h.r,e.clientX-h.X));h.s.y=Math.max(h.t,Math.min(h.b,e.clientY-h.Y));at(h.p,h.s)});
+const end=e=>{const h=H.get(e.pointerId);if(!h)return;H.delete(e.pointerId);h.p.classList.remove('on');back(h.p,h.s)};
+for(const k of ['pointerup','pointercancel'])document.addEventListener(k,end)}
 // 제목의 옷장 문: 마우스는 올린 동안, 터치는 눌렀을 때 잠깐, 키보드는 초점이 있는 동안 열린다. 터치 뒤에 :hover가 남는 기기가 있어 CSS :hover를 쓰지 않는다
 {const h=$('.home'),set=v=>{clearTimeout(t);h.classList.toggle('open',v)};let t,key=false;
 addEventListener('keydown',()=>{key=true},true);addEventListener('pointerdown',()=>{key=false},true);
