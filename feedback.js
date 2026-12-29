@@ -1,0 +1,100 @@
+// 의견 페이지. 글과 댓글은 사람마다 자기 문서 feedback/<id> 에 쓰고, 모두의 문서를 합쳐 보여 준다. site/owner {id} = 운영자
+// 문서 모양 {m:[{i:글 id, t:내용, n:별명, at:시각, r?:댓글이 달린 글 id, q?,a?:답글이 묶일 댓글과 상대 댓글, e?:고친 시각, b?:운영자가 고침}]}
+// 비밀글과 그 댓글은 t,n 대신 x:{v,c}(암호화한 내용)를 저장한다. 글의 s는 비밀번호로 열쇠를 만들 때 쓰는 값이고,
+// 열쇠는 secret/<쓴 사람 id> {m:[{i,k}]} 에 따로 둬서 본인과 운영자만 읽는다
+const MAX=1000,$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day={format:t=>stamp(t)};
+let db,me=null,own=false,can=null,boss=null,D={feedback:[],secret:[]},state='load',started,dot=()=>{},busy=false,armed=null;
+const nick=v=>{try{if(v===undefined)return localStorage.getItem('nick')||'';localStorage.setItem('nick',v)}catch{return''}};
+const enc=new TextEncoder,b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const derive=async(pw,s)=>crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(s),iterations:600000},await crypto.subtle.importKey('raw',enc.encode(pw.trim().normalize()),'PBKDF2',false,['deriveBits']),256);
+const toKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
+const seal=async(k,i,o)=>{const v=crypto.getRandomValues(new Uint8Array(12));return{v:b64(v),c:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv:v,additionalData:enc.encode(i)},k,enc.encode(JSON.stringify(o))))}};
+const unseal=async(k,i,x)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(x.v),additionalData:enc.encode(i)},k,un64(x.c))));
+// keys: 이 화면에서 열린 비밀글의 열쇠, plain: 푼 내용
+const keys=new Map,plain=new Map;
+async function openAll(ts){let ch=false;
+ if(own)for(const d of D.secret)for(const y of d.data()?.m||[])if(y&&typeof y.k==='string'&&!keys.has(y.i)){keys.set(y.i,null);try{keys.set(y.i,await toKey(un64(y.k)));ch=true}catch{}}
+ for(const t of ts){const k=t.sec&&keys.get(t.i);if(k)for(const x of [t,...t.re]){const z=x.x.v+x.x.c;if(plain.get(x.i)?.z===z)continue;plain.set(x.i,{...plain.get(x.i),z});let o={bad:1};try{o=await unseal(k,x.i,x.x)}catch{}plain.set(x.i,{z,t:String(o.t||''),n:String(o.n||''),bad:o.bad||!o.t});ch=true}}
+ if(ch)show()}
+const form=()=>`<form novalidate class="fbf" data-k="new"><label><span>의견이나 질문</span><textarea name="t" rows="4" maxlength="${MAX}" placeholder="고쳤으면 하는 점, 궁금한 점을 적어 주세요"></textarea></label><div><label><span>별명</span><input name="n" maxlength="20" autocomplete="off" placeholder="익명 팬" value="${esc(nick())}"></label><label class="fbc"><input type="checkbox" name="s"><span>비밀글</span></label><label class="fbp" hidden><span>비밀번호 (4자 이상)</span><input name="p" type="password" maxlength="40" autocomplete="new-password"></label><button class="fbb" type="submit">등록</button></div><p class="sub fbp" hidden>다른 사람에게는 비밀글이 있다는 것만 보이고, 비밀번호를 넣어야 내용과 댓글이 열립니다. 고치고 지우는 것은 쓴 사람과 운영자만 할 수 있습니다. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요. 잊으면 다시 열 수 없습니다.</p><p class="fbm" role="status"></p></form>`;
+// 댓글 칸. to가 있으면 그 댓글에 다는 답글이다 (q: 묶일 댓글, a: 답하는 상대 댓글)
+const cform=(r,q,to)=>`<form novalidate class="fbf fbcm" data-k="new" data-r="${esc(r)}" ${to?`data-q="${esc(q)}" data-a="${esc(to.i)}"`:''}><div><textarea name="t" rows="1" maxlength="${MAX}" aria-label="${to?'답글':'댓글'}" placeholder="${to?esc(who(to))+'에게 답글 쓰기':'댓글 쓰기'}"></textarea><button class="fbb" type="submit">등록</button></div><div class="nk">${own?'':`<input name="n" maxlength="20" autocomplete="off" aria-label="별명" placeholder="별명 (안 쓰면 익명 팬)" value="${esc(nick())}">`}${to?'<button type="button" class="fbt" data-fb="cancel">취소</button>':''}</div><p class="fbm" role="status"></p></form>`;
+const who=x=>x.boss?'운영자':x.n||'익명 팬';
+export const html=()=>`<section class="w" id="fb"><h1>의견 남기기</h1><p class="sub" style="margin-top:10px">질문, 제안 등을 남기며 운영자와 소통할 수 있습니다.<br>글과 별명은 이 사이트를 여는 모두에게 보이고, 비밀글은 비밀번호를 아는 사람과 운영자만 읽습니다.</p><div class="fbn"><b>글을 쓰기 전에</b><ul><li>욕설, 비방, 차별, 혐오 표현 및 도배 금지.</li><li>전화번호나 주소 같은 개인정보 작성 금지.</li><li>주의사항을 지키지 않은 글은 운영자가 예고 없이 삭제할 수 있습니다.</li><li>권리를 침해하는 글을 발견하면 비밀글로 알려 주세요. 확인한 뒤 조치하겠습니다.</li></ul></div><div id="fbw">${form()}</div><p id="fbs" class="sub" role="status"></p><div id="fbl"></div></section>`;
+const threads=()=>{const a=[],seen=new Set;for(const d of D.feedback){const m=d.data()?.m;if(!Array.isArray(m))continue;for(const x of m){if(!x||typeof x.i!=='string'||!/^[\w-]{1,40}$/.test(x.i)||seen.has(x.i)||isNaN(Date.parse(x.at)))continue;const sec=typeof x.x?.v==='string'&&typeof x.x.c==='string';if(!sec&&(typeof x.t!=='string'||!x.t))continue;seen.add(x.i);
+  const p=sec?plain.get(x.i):x;a.push({i:x.i,sec,x:x.x,s:x.s,bad:sec&&p?.bad,t:typeof p?.t==='string'?p.t.slice(0,MAX):'',n:typeof p?.n==='string'?p.n.slice(0,20):'',at:Date.parse(x.at),r:x.r,q:x.q,a:x.a,e:!!x.e,b:!!x.b,d:d.id,boss:!!boss&&d.id===boss,mine:d.id===me})}}
+ a.sort((x,y)=>x.at-y.at);return a.filter(x=>!x.r).reverse().map(x=>({...x,re:a.filter(y=>y.r===x.i&&y.sec===x.sec)}))};
+const waits=t=>{const l=t.re[t.re.length-1]||t;return !l.boss&&!l.mine};
+const locked=t=>t.sec&&!keys.get(t.i);
+const msg=(x,to)=>`<p class="fbh">${x.sec&&!x.r?LOCK:''}<b>${x.boss?'운영자<img src="img/by-tomato.webp" alt="" width="22" height="22">':esc(who(x))}</b>${x.mine?'<span>내 글</span>':''}<time>${day.format(x.at)}</time>${x.e?`<span>${x.b?'운영자가 수정함':'수정됨'}</span>`:''}${x.mine||own?`<span class="fbo"><button type="button" class="fbt" data-fb="edit" data-i="${x.i}">고치기</button><button type="button" class="fbt" data-fb="del" data-i="${x.i}">${armed===x.i?'한 번 더 누르면 지워집니다':'지우기'}</button></span>`:''}</p><p class="fbx">${to?`<span class="fbat">@${esc(who(to))}</span> `:''}${x.t?esc(x.t):x.bad?'열 수 없는 글입니다.':'여는 중입니다.'}</p>${x.r&&!ro?`<button type="button" class="fbt" data-fb="re" data-i="${x.i}">답글</button>`:''}`;
+const LOCK='<img class="lk" src="img/shh.webp" alt="비밀글" title="비밀글" width="24" height="24">';
+const gate=t=>`<p class="fbh"><b class="fbl">${LOCK}</b>${t.mine?'<span>내 글</span>':''}<time>${day.format(t.at)}</time></p><form novalidate class="fbf fbg" data-k="open" data-i="${t.i}"><div><input name="p" type="password" maxlength="40" autocomplete="off" aria-label="비밀번호" placeholder="비밀번호"><button class="fbb" type="submit">열기</button></div><p class="fbm" role="status"></p></form>`;
+const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+const find=i=>threads().flatMap(t=>[t,...t.re]).find(x=>x.i===i);
+// 글마다 자리를 하나씩 두고 바뀐 것만 고친다. 고치는 중인 글은 건드리지 않는다
+function keyed(box,list,make,fill){const old=new Map([...box.children].map(e=>[e.dataset.id,e]));let at=box.firstElementChild;for(const x of list){let e=old.get(x.i);if(e)old.delete(x.i);else{e=make(x);e.dataset.id=x.i}if(e===at)at=at.nextElementSibling;else box.insertBefore(e,at);fill(e,x)}old.forEach(e=>e.remove())}
+const cell=(e,x,to)=>{if(!e.querySelector('[data-k=edit]'))put(e,msg(x,to))};
+let ro=false;
+function show(){const l=$('#fbl');const ts=threads(),wn=own?ts.filter(waits).length:0;dot(state==='on'?wn:0);openAll(ts);if(!l)return;
+ const no=ro=state==='none'||can===false||(state==='on'&&!me);$('#fbw').hidden=no;
+ $('#fbs').textContent=state==='load'?'글을 불러오는 중입니다.':state==='late'?'글을 불러오지 못하고 있습니다. 연결되면 바로 나타납니다.':state==='none'?(!location.hostname.endsWith('.github.io')?'지금은 의견을 쓰거나 볼 수 없습니다. Claude에 로그인한 뒤 다시 열어 주세요.':'의견 페이지는 아직 준비 중입니다. 곧 글을 남길 수 있게 됩니다.'):no?'지금 권한으로는 글을 읽을 수만 있습니다. 쓰려면 운영자에게 초대를 요청해 주세요.':wn?`답변을 기다리는 글이 ${wn}개 있습니다.`:ts.length?'':'아직 올라온 글이 없습니다. 첫 의견을 남겨 주세요.';
+ keyed(l,ts,()=>{const e=document.createElement('article');e.innerHTML='<div></div><p class="fbct"></p><div class="fbr"></div><div class="fba"></div>';return e},(e,t)=>{const [h,n,r,a]=e.children;
+  if(locked(t)){put(h,gate(t));n.textContent='';r.replaceChildren();a.replaceChildren();return}
+  cell(h,t);n.textContent=t.re.length?`댓글 ${t.re.length}`:'';
+  const by=new Map(t.re.map(x=>[x.i,x])),top=t.re.filter(x=>!by.has(x.q)||x.q===x.i);
+  keyed(r,top,()=>{const e=document.createElement('div');e.innerHTML='<div></div><div class="fbrr"></div><div class="fbq"></div>';return e},(q,x)=>{q.classList.toggle('boss',x.boss);cell(q.children[0],x);
+   keyed(q.children[1],t.re.filter(y=>y.q===x.i&&y!==x),()=>document.createElement('div'),(z,y)=>cell(z,y,y.a!==x.i&&by.get(y.a)));if(no)q.children[2].replaceChildren()});
+  if(no)a.replaceChildren();else if(!a.firstChild)a.innerHTML=cform(t.i)})}
+const late=()=>{if(state==='load'){state='late';show()}};
+export function start(d){if(d)dot=d;return started||=(async()=>{const timer=setTimeout(late,10000);
+ const [B,U]=window.claude?await Promise.all([claude.use('db'),claude.use('user')]):[null,null];
+ if(!B||!U){clearTimeout(timer);state='none';return show()}
+ db=B;[me,own,can]=await Promise.all([U.id(),U.isOwner(),U.can('data.write')]);
+ const dead=()=>{clearTimeout(timer);state='none';show()};
+ db.doc('site/owner').onSnapshot(s=>{const v=s.data()?.id;boss=typeof v==='string'?v:null;show()},()=>{});
+ if(own)db.collection('secret').onSnapshot(s=>{D.secret=s.docs;show()},()=>{});
+ db.collection('feedback').onSnapshot(s=>{D.feedback=s.docs;if(!s.metadata.fromCache){clearTimeout(timer);state='on'}show()},dead)})().catch(()=>{state='none';show()})}
+export const owner=async()=>{const u=window.claude&&await claude.use('user');return !!u&&await u.isOwner()};
+// 한 문서를 새로 읽어 고친 뒤 저장한다
+async function save(c,u,fn){const r=db.doc(c+'/'+u),s=await r.get();if(s.metadata.fromCache&&!s.exists)throw{code:'unavailable'};const m=s.data()?.m;await r.set({m:fn(Array.isArray(m)?m.slice():[])})}
+const why=e=>({invalid_argument:'지금 권한으로는 저장할 수 없습니다. 운영자에게 초대를 요청해 주세요.',quota_exceeded:'저장 공간이 가득 차서 저장하지 못했습니다.',resource_exhausted:'잠시 뒤에 다시 눌러 주세요.'})[e?.code]||'저장하지 못했습니다. 쓴 글은 그대로 있으니 잠시 뒤 다시 눌러 주세요.';
+const refocus=(i,k)=>$(`[data-fb="${k}"][data-i="${i}"]`)?.focus();
+const redraw=(e)=>{e._h=null;e.replaceChildren();show()};
+const post=async(f,m)=>{const t=f.t.value.trim(),n=f.n?f.n.value.trim():nick(),r=f.dataset.r,sec=!r&&f.s.checked,pw=sec?f.p.value:'';
+ if(!t){m.textContent='내용을 적어 주세요.';return f.t.focus()}
+ if(sec&&[...pw.trim()].length<4){m.textContent='비밀번호를 4자 이상 적어 주세요.';return f.p.focus()}
+ m.textContent='등록하는 중입니다.';if(f.n)nick(n);
+ if(own&&boss!==me){await db.doc('site/owner').set({id:me});boss=me}
+ const x={i:crypto.randomUUID(),at:new Date().toISOString()};let k=null;
+ if(r){x.r=r;if(f.dataset.q){x.q=f.dataset.q;x.a=f.dataset.a}const o=threads().find(y=>y.i===r);if(!o){m.textContent='원래 글이 지워져서 댓글을 달 수 없습니다.';return}if(o.sec){k=keys.get(r);if(!k)return}}
+ if(sec){x.s=crypto.randomUUID();const raw=await derive(pw,x.s);k=await toKey(raw);await save('secret',me,a=>[...a,{i:x.i,k:b64(raw)}]);keys.set(x.i,k)}
+ if(k)x.x=await seal(k,x.i,{t,n});else Object.assign(x,{t,n});
+ await save('feedback',me,a=>[...a,x]);
+ if(f.dataset.q){const i=f.dataset.a;f.remove();refocus(i,'re')}else if(r){f.t.value='';m.textContent='댓글을 남겼습니다.'}else{f.t.value='';f.s.checked=false;f.p.value='';secret(f);m.textContent=sec?'비밀글로 등록했습니다.':'등록했습니다.'}};
+const unlock=async(f,m)=>{const x=find(f.dataset.i);if(!x)return;m.textContent='확인하는 중입니다.';
+ if(!f.p.value){m.textContent='비밀번호를 적어 주세요.';return f.p.focus()}
+ if(typeof x.s!=='string')return m.textContent='열 수 없는 글입니다.';
+ const k=await toKey(await derive(f.p.value,x.s));try{await unseal(k,x.i,x.x)}catch{m.textContent='비밀번호가 맞지 않습니다.';f.p.select();return}
+ keys.set(x.i,k);show()};
+const edit=async(f,m)=>{const t=f.t.value.trim(),x=find(f.dataset.i),cellOf=f.parentNode;if(!t){m.textContent='내용을 적어 주세요.';return f.t.focus()}if(!x){m.textContent='이미 지워진 글입니다.';return}
+ if(t!==x.t){m.textContent='저장하는 중입니다.';const k=x.sec&&keys.get(x.r||x.i);if(x.sec&&!k)return;const w=k?{x:await seal(k,x.i,{t,n:x.n})}:{t};await save('feedback',x.d,a=>a.map(y=>{if(y?.i!==x.i)return y;const z={...y,...w,e:new Date().toISOString()};if(own&&!x.mine)z.b=1;else delete z.b;return z}))}
+ redraw(cellOf);cellOf.querySelector('[data-fb=edit]')?.focus()};
+const secret=f=>f.querySelectorAll('.fbp').forEach(e=>{e.hidden=!f.s.checked;if(e.matches('label'))f.p.required=f.s.checked});
+document.addEventListener('change',e=>{if(e.target.matches('.fbf [name=s]'))secret(e.target.form)});
+document.addEventListener('input',e=>{const f=e.target.form;if(f?.matches('.fbf')&&!busy)f.querySelector('.fbm').textContent=''});
+document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('.fbf'))return;e.preventDefault();const m=f.querySelector('.fbm'),b=f.querySelector('.fbb');if(busy)return;
+ if(!db||(!me&&f.dataset.k!=='open')){m.textContent='아직 연결 중입니다. 잠시 뒤 다시 눌러 주세요.';return}
+ busy=true;b.disabled=true;try{await({new:post,open:unlock,edit})[f.dataset.k](f,m)}catch(q){m.textContent=why(q)}finally{busy=false;b.disabled=false}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-fb]');if(!b)return;const k=b.dataset.fb,i=b.dataset.i;
+ if(k==='re'){const x=find(i),t=b.closest('article').dataset.id,q=b.closest('.fbr>div');if(!x)return;const s=q.children[2];s.innerHTML=cform(t,q.dataset.id,x);s.querySelector('textarea').focus()}
+ else if(k==='cancel'){const f=b.closest('form'),i=f.dataset.a;f.remove();refocus(i,'re')}
+ else if(k==='edit'){const x=find(i),c=b.closest('.fbh').parentNode;if(!x)return;c._h=null;c.innerHTML=`<form novalidate class="fbf" data-k="edit" data-i="${i}"><label><span>글 고치기</span><textarea name="t" rows="4" maxlength="${MAX}" required>${esc(x.t)}</textarea></label><div><button class="fbb" type="submit">저장</button><button type="button" class="fbt" data-fb="undo">취소</button></div><p class="fbm" role="status"></p></form>`;const q=c.querySelector('textarea');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
+ else if(k==='undo'){const c=b.closest('form').parentNode;redraw(c);c.querySelector('[data-fb=edit]')?.focus()}
+ else if(k==='del'){if(armed!==i){armed=i;show();$(`[data-fb=del][data-i="${i}"]`)?.focus();setTimeout(()=>{if(armed===i&&!busy){armed=null;show()}},5000);return}
+  const x=find(i);if(busy||!x)return;busy=true;b.textContent='지우는 중';
+  try{await save('feedback',x.d,m=>m.filter(y=>y?.i!==i));if(x.sec&&!x.r)await save('secret',x.d,m=>m.filter(y=>y?.i!==i))}catch{$('#fbs').textContent='지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}finally{busy=false;armed=null;show()}}});
+export const mount=()=>{start();show()};
+// 글 쓴 때: yyyy.mm.dd 오전 hh:mm (한국 시간)
+function stamp(t){const d=new Date(new Date(t).getTime()+324e5),z=n=>String(n).padStart(2,'0'),h=d.getUTCHours(),c=z(h%12||12)+':'+z(d.getUTCMinutes()),l=document.documentElement.lang,e=l==='en',ap=l==='zh-CN'?['上午','下午']:['오전','오후'];
+return `${d.getUTCFullYear()}.${z(d.getUTCMonth()+1)}.${z(d.getUTCDate())} `+(e?`${c} ${h<12?'AM':'PM'}`:`${ap[+(h>11)]} ${c}`)}
