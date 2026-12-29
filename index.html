@@ -311,6 +311,7 @@ for(const k of ['pointerup','pointercancel'])document.addEventListener(k,end)}
 addEventListener('keydown',()=>{key=true},true);addEventListener('pointerdown',()=>{key=false},true);
 h.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')set(true)});h.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')set(false)});
 h.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){set(true);t=setTimeout(set,650,false)}});
+h.addEventListener('click',e=>{if(!$('.rail')||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 h.addEventListener('focus',()=>{if(key)set(true)});h.addEventListener('blur',()=>{if(key)set(false)})}
 document.addEventListener('click',e=>{const a=e.target.closest('.kits a');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;if(lifting){e.preventDefault();return}
  if(matchMedia('(prefers-reduced-motion:reduce)').matches||new DOMMatrix(getComputedStyle(a.querySelector('svg')).transform).m42<-6)return;
