@@ -357,6 +357,6 @@ document.querySelectorAll('[name=lang]').forEach(r=>r.addEventListener('change',
 if(LANG!=='ko')await lang(LANG);
 await boot(0);
 // 운영자에게는 답변을 기다리는 글 수를 아이콘에 보여 준다
-try{FB||=await import('./feedback.js');if(await FB.owner())FB.start(n=>{const i=$('#fbk i');i.hidden=!n;i.textContent=n>99?'99+':n;$('#fbk').setAttribute('aria-label',n?`의견 남기기, 답변을 기다리는 글 ${n}개`:'의견 남기기')})}catch{}
+try{FB||=await import('./feedback.js');FB.badge(n=>{const i=$('#fbk i');i.hidden=!n;i.textContent=n>99?'99+':n;$('#fbk').setAttribute('aria-label',n?`의견 남기기, 답변을 기다리는 글 ${n}개`:'의견 남기기')});if(await FB.owner())FB.start()}catch{}
 }
 </script></body></html>

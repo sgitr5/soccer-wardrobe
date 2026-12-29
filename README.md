@@ -8,3 +8,4 @@
 - 인물 사진은 자유 이용 허락을 받은 사진이며, 찍은 사람과 이용 조건을 사이트의 각 프로필에 적었습니다.
 - 글꼴은 저마다 이용 조건이 다릅니다. 출처와 조건은 [font/README.txt](font/README.txt)에 있습니다.
 - 자료의 출처는 사이트 안의 각주에 적었습니다.
+- 의견 페이지는 Firebase JavaScript SDK(Apache License 2.0)를 씁니다. `fire.js` 안의 `apiKey`는 비밀 값이 아니라 사이트 식별용이며, 자료는 Firestore 보안 규칙으로 지킵니다.
