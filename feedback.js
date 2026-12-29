@@ -6,7 +6,7 @@ const MAX=1000,$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/
 const day={format:t=>stamp(t)};
 // claude.ai 밖(GitHub Pages)에서는 Firebase를 쓴다
 const fire=!window.claude&&(location.hostname.endsWith('.github.io')||!!window.FIRE);
-let api=null,unsec=null,lost=false,db,me=null,own=false,can=null,boss=null,D={feedback:[],secret:[]},state='load',started,dot=()=>{},busy=false,armed=null;
+let api=null,unsec=null,lost=false,guest=true,db,me=null,own=false,can=null,boss=null,D={feedback:[],secret:[]},state='load',started,dot=()=>{},busy=false,armed=null;
 const nick=v=>{try{if(v===undefined)return localStorage.getItem('nick')||'';localStorage.setItem('nick',v)}catch{return''}};
 const enc=new TextEncoder,b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const derive=async(pw,s)=>crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(s),iterations:600000},await crypto.subtle.importKey('raw',enc.encode(pw.trim().normalize()),'PBKDF2',false,['deriveBits']),256);
@@ -23,7 +23,7 @@ const form=()=>`<form novalidate class="fbf" data-k="new"><label><span>의견이
 // 댓글 칸. to가 있으면 그 댓글에 다는 답글이다 (q: 묶일 댓글, a: 답하는 상대 댓글)
 const cform=(r,q,to)=>`<form novalidate class="fbf fbcm" data-k="new" data-r="${esc(r)}" ${to?`data-q="${esc(q)}" data-a="${esc(to.i)}"`:''}><div><textarea name="t" rows="1" maxlength="${MAX}" aria-label="${to?'답글':'댓글'}" placeholder="${to?esc(who(to))+'에게 답글 쓰기':'댓글 쓰기'}"></textarea><button class="fbb" type="submit">등록</button></div><div class="nk">${own?'':`<input name="n" maxlength="20" autocomplete="off" aria-label="별명" placeholder="별명 (안 쓰면 익명 팬)" value="${esc(nick())}">`}${to?'<button type="button" class="fbt" data-fb="cancel">취소</button>':''}</div><p class="fbm" role="status"></p></form>`;
 const who=x=>x.boss?'운영자':x.n||'익명 팬';
-export const html=()=>`<section class="w" id="fb"><h1>의견 남기기</h1><p class="sub" style="margin-top:10px">질문, 제안 등을 남기며 운영자와 소통할 수 있습니다.<br>글과 별명은 이 사이트를 여는 모두에게 보이고, 비밀글은 비밀번호를 아는 사람과 운영자만 읽습니다.</p><div class="fbn"><b>글을 쓰기 전에</b><ul><li>욕설, 비방, 차별, 혐오 표현 및 도배 금지.</li><li>전화번호나 주소 같은 개인정보 작성 금지.</li><li>주의사항을 지키지 않은 글은 운영자가 예고 없이 삭제할 수 있습니다.</li><li>권리를 침해하는 글을 발견하면 비밀글로 알려 주세요. 확인한 뒤 조치하겠습니다.</li></ul></div><div id="fbu"></div><div id="fbw">${form()}</div><p id="fbs" class="sub" role="status"></p><div id="fbl"></div></section>`;
+export const html=()=>`<section class="w" id="fb"><h1>의견 남기기</h1><p class="sub" style="margin-top:10px">질문, 제안 등을 남기며 운영자와 소통할 수 있습니다.<br>글과 별명은 이 사이트를 여는 모두에게 보이고, 비밀글은 비밀번호를 아는 사람과 운영자만 읽습니다.</p><div class="fbn"><b>글을 쓰기 전에</b><ul><li>욕설, 비방, 차별, 혐오 표현 및 도배 금지.</li><li>전화번호나 주소 같은 개인정보 작성 금지.</li><li>주의사항을 지키지 않은 글은 운영자가 예고 없이 삭제할 수 있습니다.</li><li>권리를 침해하는 글을 발견하면 비밀글로 알려 주세요. 확인한 뒤 조치하겠습니다.</li></ul></div><div id="fbw">${form()}</div><p id="fbs" class="sub" role="status"></p><div id="fbl"></div>${fire?'<div id="fbu" style="margin-top:24px"></div>':''}</section>`;
 const threads=()=>{const a=[],seen=new Set;for(const d of D.feedback){const m=d.data()?.m;if(!Array.isArray(m))continue;for(const x of m){if(!x||typeof x.i!=='string'||!/^[\w-]{1,40}$/.test(x.i)||seen.has(x.i)||isNaN(Date.parse(x.at)))continue;const sec=typeof x.x?.v==='string'&&typeof x.x.c==='string';if(!sec&&(typeof x.t!=='string'||!x.t))continue;seen.add(x.i);
   const p=sec?plain.get(x.i):x;a.push({i:x.i,sec,x:x.x,s:x.s,bad:sec&&p?.bad,t:typeof p?.t==='string'?p.t.slice(0,MAX):'',n:typeof p?.n==='string'?p.n.slice(0,20):'',at:Date.parse(x.at),r:x.r,q:x.q,a:x.a,e:!!x.e,b:!!x.b,d:d.id,boss:!!boss&&d.id===boss,mine:d.id===me})}}
  a.sort((x,y)=>x.at-y.at);return a.filter(x=>!x.r).reverse().map(x=>({...x,re:a.filter(y=>y.r===x.i&&y.sec===x.sec)}))};
@@ -39,7 +39,7 @@ function keyed(box,list,make,fill){const old=new Map([...box.children].map(e=>[e
 const cell=(e,x,to)=>{if(!e.querySelector('[data-k=edit]'))put(e,msg(x,to))};
 let ro=false;
 function show(){const l=$('#fbl');const ts=threads(),wn=own?ts.filter(waits).length:0;dot(state==='on'?wn:0);openAll(ts);if(!l)return;
- const no=ro=state==='none'||can===false||(!me&&(fire||state==='on'));$('#fbw').hidden=no;if(fire)put($('#fbu'),state==='none'||!api?'':me?`<p class="fbh"><span>${own?'운영자로 로그인했습니다.':'구글 계정으로 로그인했습니다.'}</span><button type="button" class="fbt" data-fb="out">로그아웃</button></p>`:'<div class="fbin" style="margin:16px 0"><button type="button" class="fbb" data-fb="in">구글로 로그인하고 글쓰기</button><p class="sub" style="margin-top:10px">글을 읽는 데는 로그인이 필요 없습니다. 로그인하면 구글 계정의 이름과 이메일이 운영자의 Firebase에 저장되며, 사이트에는 별명만 보입니다.</p><p class="fbm" role="status"></p></div>');
+ const no=ro=state==='none'||can===false||(state==='on'&&!me&&!fire);$('#fbw').hidden=no;if(fire)put($('#fbu'),state==='none'||!api?'':guest?'<button type="button" class="fbt" data-fb="in">운영자 로그인</button><p class="fbm" role="status"></p>':`<p class="fbh"><span>${own?'운영자로 로그인했습니다.':'운영자 계정이 아닙니다.'}</span><button type="button" class="fbt" data-fb="out">로그아웃</button></p>`);
  $('#fbs').textContent=state==='load'?'글을 불러오는 중입니다.':state==='late'?'글을 불러오지 못하고 있습니다. 연결되면 바로 나타납니다.':state==='none'?(fire?'지금은 의견을 불러올 수 없습니다. 잠시 뒤 다시 열어 주세요.':'지금은 의견을 쓰거나 볼 수 없습니다. Claude에 로그인한 뒤 다시 열어 주세요.'):no&&!fire?'지금 권한으로는 글을 읽을 수만 있습니다. 쓰려면 운영자에게 초대를 요청해 주세요.':wn?`답변을 기다리는 글이 ${wn}개 있습니다.`:ts.length?'':'아직 올라온 글이 없습니다. 첫 의견을 남겨 주세요.';
  keyed(l,ts,()=>{const e=document.createElement('article');e.innerHTML='<div></div><p class="fbct"></p><div class="fbr"></div><div class="fba"></div>';return e},(e,t)=>{const [h,n,r,a]=e.children;
   if(locked(t)){put(h,gate(t));n.textContent='';r.replaceChildren();a.replaceChildren();return}
@@ -50,11 +50,11 @@ function show(){const l=$('#fbl');const ts=threads(),wn=own?ts.filter(waits).len
   if(no)a.replaceChildren();else if(!a.firstChild)a.innerHTML=cform(t.i)})}
 const late=()=>{if(state==='load'){state='late';show()}};
 // 운영자인지 다시 정한다. 운영자 문서가 아직 없으면 적어 보는데, 규칙이 운영자의 것만 받는다
-const role=async()=>{if(lost&&me){lost=false;try{await db.doc('site/owner').set({id:me});boss=me}catch{}}
+const role=async()=>{if(lost&&me&&!guest){lost=false;try{await db.doc('site/owner').set({id:me});boss=me}catch{}}
  const o=!!me&&me===boss;if(o!==own){own=o;unsec?.();unsec=null;D.secret=[];try{o?localStorage.setItem('fbown','1'):localStorage.removeItem('fbown')}catch{}
   if(o)unsec=db.collection('secret').onSnapshot(s=>{D.secret=s.docs;show()},()=>{})}show()};
 async function link(timer){api=await import('./fire.js');db=api.db;const dead=()=>{clearTimeout(timer);state='none';show()};
- api.onUser(u=>{if(me&&me!==u){keys.clear();plain.clear()}me=u;role()});
+ api.onUser((u,g)=>{guest=g;if(me&&me!==u){keys.clear();plain.clear()}me=u;role()});
  db.doc('site/owner').onSnapshot(s=>{if(s.metadata.hasPendingWrites)return;const v=s.data()?.id;boss=typeof v==='string'?v:null;lost=!s.exists&&!s.metadata.fromCache;role()},()=>{});
  db.collection('feedback').onSnapshot(s=>{D.feedback=s.docs;if(!s.metadata.fromCache){clearTimeout(timer);state='on'}show()},dead)}
 export const badge=d=>{dot=d};
@@ -70,13 +70,13 @@ export function start(d){if(d)dot=d;return started||=(async()=>{const timer=setT
 export const owner=async()=>{if(fire)try{return localStorage.getItem('fbown')==='1'}catch{return false}const u=window.claude&&await claude.use('user');return !!u&&await u.isOwner()};
 // 한 문서를 새로 읽어 고친 뒤 저장한다
 async function save(c,u,fn){const r=db.doc(c+'/'+u),s=await r.get();if(s.metadata.fromCache&&!s.exists)throw{code:'unavailable'};const m=s.data()?.m;await r.set({m:fn(Array.isArray(m)?m.slice():[])})}
-const why=e=>({invalid_argument:'지금 권한으로는 저장할 수 없습니다. 운영자에게 초대를 요청해 주세요.',quota_exceeded:'저장 공간이 가득 차서 저장하지 못했습니다.',resource_exhausted:'잠시 뒤에 다시 눌러 주세요.','resource-exhausted':'잠시 뒤에 다시 눌러 주세요.','permission-denied':'저장할 권한이 없습니다. 로그아웃한 뒤 다시 로그인해 주세요.'})[e?.code]||'저장하지 못했습니다. 쓴 글은 그대로 있으니 잠시 뒤 다시 눌러 주세요.';
+const why=e=>({invalid_argument:'지금 권한으로는 저장할 수 없습니다. 운영자에게 초대를 요청해 주세요.',quota_exceeded:'저장 공간이 가득 차서 저장하지 못했습니다.',resource_exhausted:'잠시 뒤에 다시 눌러 주세요.','resource-exhausted':'잠시 뒤에 다시 눌러 주세요.','permission-denied':'지금은 저장할 수 없습니다. 잠시 뒤 다시 눌러 주세요.'})[e?.code]||'저장하지 못했습니다. 쓴 글은 그대로 있으니 잠시 뒤 다시 눌러 주세요.';
 const refocus=(i,k)=>$(`[data-fb="${k}"][data-i="${i}"]`)?.focus();
 const redraw=(e)=>{e._h=null;e.replaceChildren();show()};
 const post=async(f,m)=>{const t=f.t.value.trim(),n=f.n?f.n.value.trim():nick(),r=f.dataset.r,sec=!r&&f.s.checked,pw=sec?f.p.value:'';
  if(!t){m.textContent='내용을 적어 주세요.';return f.t.focus()}
  if(sec&&[...pw.trim()].length<4){m.textContent='비밀번호를 4자 이상 적어 주세요.';return f.p.focus()}
- m.textContent='등록하는 중입니다.';if(f.n)nick(n);
+ m.textContent='등록하는 중입니다.';if(fire&&!me)me=await api.anon();if(f.n)nick(n);
  if(!fire&&own&&boss!==me){await db.doc('site/owner').set({id:me});boss=me}
  const x={i:crypto.randomUUID(),at:new Date().toISOString()};let k=null;
  if(r){x.r=r;if(f.dataset.q){x.q=f.dataset.q;x.a=f.dataset.a}const o=threads().find(y=>y.i===r);if(!o){m.textContent='원래 글이 지워져서 댓글을 달 수 없습니다.';return}if(o.sec){k=keys.get(r);if(!k)return}}
@@ -96,7 +96,7 @@ const secret=f=>f.querySelectorAll('.fbp').forEach(e=>{e.hidden=!f.s.checked;if(
 document.addEventListener('change',e=>{if(e.target.matches('.fbf [name=s]'))secret(e.target.form)});
 document.addEventListener('input',e=>{const f=e.target.form;if(f?.matches('.fbf')&&!busy)f.querySelector('.fbm').textContent=''});
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('.fbf'))return;e.preventDefault();const m=f.querySelector('.fbm'),b=f.querySelector('.fbb');if(busy)return;
- if(!db||(!me&&f.dataset.k!=='open')){m.textContent='아직 연결 중입니다. 잠시 뒤 다시 눌러 주세요.';return}
+ if(!db||(!me&&!fire&&f.dataset.k!=='open')){m.textContent='아직 연결 중입니다. 잠시 뒤 다시 눌러 주세요.';return}
  busy=true;b.disabled=true;try{await({new:post,open:unlock,edit})[f.dataset.k](f,m)}catch(q){m.textContent=why(q)}finally{busy=false;b.disabled=false}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-fb]');if(!b)return;const k=b.dataset.fb,i=b.dataset.i;
  if(k==='in'){const m=b.parentNode.querySelector('.fbm');m.textContent='';api.login().catch(q=>{if(!/popup-closed|cancelled/.test(q?.code))m.textContent=/popup-blocked/.test(q?.code)?'로그인 창이 막혔습니다. 팝업을 허용한 뒤 다시 눌러 주세요.':'로그인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'})}
