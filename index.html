@@ -35,7 +35,7 @@ header{position:sticky;top:0;z-index:4;background:var(--bg)}header nav.fl{backgr
 #set fieldset{border:0;padding:0;margin:10px 0 0}#set fieldset+fieldset{margin-top:12px}#set legend{font-weight:600;font-size:.875rem;padding:0 0 4px}.seg{display:flex;background:var(--soft);border-radius:8px;padding:2px}.seg label{flex:1 1 auto;text-align:center;min-height:32px;display:grid;place-items:center;border-radius:6px;cursor:pointer;font-size:.875rem;line-height:1.2;padding:0 6px}.flg{display:flex;align-items:center;gap:6px}.flg img{display:block;width:24px;height:auto}.seg input{position:absolute;opacity:0;width:1px;height:1px}.seg label{position:relative;isolation:isolate}.seg input:checked+span{color:var(--bg);font-weight:600}.seg input:checked+span::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:6px;background:var(--ink)}.seg input:focus-visible+span::after{content:"";position:absolute;inset:0;border-radius:6px;outline:3px solid #1a73e8}
 header nav{margin-inline-start:auto;display:flex;gap:4px;overflow-x:auto}
 header nav a{flex:none;width:44px;height:44px;display:grid;place-items:center}header nav img{display:block;width:38px;height:38px;object-fit:contain}
-header nav[hidden]{display:none}header nav a[aria-current]{border-bottom:3px solid var(--ink)}
+header nav[hidden]{display:none}header nav img{transition:opacity .2s}header nav.sel a:not([aria-current]) img{opacity:.2}header nav.sel a:focus-visible img{opacity:1!important}@media(hover:hover){header nav.sel a:hover img{opacity:1!important}}
 /* 각주 */
 sup{line-height:0;font-size:.66em;margin-inline-start:1px;white-space:nowrap}
 sup button{padding:9px 3px;margin:-9px 0;color:inherit;opacity:.68;font-family:BusanDandi,sans-serif;font-weight:500}
@@ -286,7 +286,7 @@ let FB;
 function draw(top){const h=location.hash.slice(1),fb=h==='feedback'&&FB;$('#fbk')[fb?'setAttribute':'removeAttribute']('aria-current','page');if(fb&&$('#fb'))return;ctx=[];uid=0;const t=T[h],k=h.replace('derby-','');const s=document.documentElement.style;
  const c=t||TEAMS[0];s.setProperty('--a',c.a);s.setProperty('--b',c.b);s.setProperty('--on',c.on);
  $('#app').innerHTML=fb?FB.html():(t?team(t):RIV[k]?derby(k):home())+'<section class="w notes" id="src"></section>'+(t||RIV[k]?'':KNOW);if(fb)FB.mount();else $('#src').innerHTML=notes();$('#upd').textContent='마지막 갱신: '+stamp();
- const nv=$('#nav'),hm=!t&&!RIV[k];nv.classList.toggle('fl',hm);nv.hidden=hm;const sl=nv.scrollLeft;$('#nav').innerHTML=TEAMS.map(x=>`<a href="#${x.id}" aria-label="${x.ko}" title="${x.ko}" ${x===t?'aria-current="page"':''}><img src="${CREST[x.id]}" alt="" width="38" height="38"></a>`).join('');
+ const nv=$('#nav'),hm=!t&&!RIV[k];nv.classList.toggle('fl',hm);nv.hidden=hm;nv.classList.toggle('sel',!!t);const sl=nv.scrollLeft;$('#nav').innerHTML=TEAMS.map(x=>`<a href="#${x.id}" aria-label="${x.ko}" title="${x.ko}" ${x===t?'aria-current="page"':''}><img src="${CREST[x.id]}" alt="" width="38" height="38"></a>`).join('');
  nv.scrollLeft=sl;const on=nv.querySelector('[aria-current]');if(on&&top!==undefined)nv.scrollLeft=on.offsetLeft-nv.offsetLeft-nv.clientWidth/2+22;
  if(top)scrollTo(0,0);railSync()}
 // 첫 화면: 유니폼이 화면 밖으로 나가면 위쪽에 팀 로고 줄을 보여 준다
