@@ -234,7 +234,7 @@ const KNOW=`<section class="w notes know"><h2>알아둘 점</h2><dl>${[
 ['출처','본문의 작은 번호를 누르면 출처가 열립니다. 구단·리그 공식 자료를 먼저 쓰고, 출처마다 종류를 적었습니다.'],
 ['공식 수치가 아닌 것','승률과 몸값은 구단이 발표하지 않아 통계 업체와 언론의 수치를 씁니다. 순위와 일부 라인업은 데이터 업체, 라이벌 전적은 위키백과 자료입니다.'],
 ['† 표시','널리 알려진 내용이지만 아직 공식 자료와 대조하지 못했다는 뜻입니다. 일부 공식 페이지와 기사는 본문이 열리지 않아 제목만 확인했습니다.'],
-['좌우명','확인된 좌우명이 드물어 공식 인터뷰 발언을 대신 실었습니다.'],
+['한 마디','확인된 좌우명이 드물어 공식 인터뷰 발언을 대신 실었습니다.'],
 ['선수 목록','현재 선수의 이름과 등번호는 구단과 리그의 공식 명단에서 확인했습니다. 임대로 나가 있는 선수와 유소년 선수는 대부분 뺐습니다. 경력과 리그 기록은 위키백과, 시장 가치는 FotMob 자료입니다. 감독과 옛 선수는 대표 인물부터 담았습니다.'],
 ['뉴스','최근 3달 소식은 내용까지 정리하고, 그보다 오래된 소식은 제목만 남깁니다. 제목을 누르면 원문으로 갑니다.'],
 ['갱신','경기, 순위, 라인업, 승률, 뉴스를 매일 아침 한 번 새로 모아 반영합니다. 경기 중 실시간 점수는 나오지 않습니다.'],
@@ -278,7 +278,7 @@ function person(id,tid){const p=P[id],t=T[tid],keep=ctx;ctx=[];const own=p.link?
  const st=p.st.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
  let h=`<button class="x" data-x aria-label="닫기">✕</button><div class="ph" style="--a:${t.a};--on:${t.on}"><div><span>${p.r} · ${p.at?.[tid]||p.y}</span><h2>${p.n}</h2>${isM(p)&&isNow(id,t)?`<strong class="cur">${t.s} 현직 감독</strong><br>`:''}<span>${p.e}</span></div>${PHOTO[id]?`<img src="${PHOTO[id].f}" alt="${p.n}">`:bust(p,{...t,a:t.kit==='solid'&&player?t.b:t.a,b:t.kit==='solid'&&player?t.a:t.b})}</div><div class="pb"><div class="st">${st}</div>${p.foot?`<p class="sub" style="margin:10px 0 0">${f(p.foot)}</p>`:''}
  <h3>커리어</h3><ul>${p.c.map((x,i)=>`<li>${f(x+(i===p.c.length-1?own:''))}</li>`).join('')}</ul>
- <h3>좌우명 · 남긴 말</h3>${p.q?`<blockquote>“${esc(p.q[1])}”<cite lang="en"><span class="or">${esc(p.q[0])}</span>${f(p.q[2])}</cite></blockquote>`:'<p class="sub">공식 자료에서 확인된 좌우명이나 발언을 아직 찾지 못했습니다.</p>'}
+ <h3>한 마디</h3>${p.q?`<blockquote>“${esc(p.q[1])}”<cite lang="en"><span class="or">${esc(p.q[0])}</span>${f(p.q[2])}</cite></blockquote>`:'<p class="sub">공식 자료에서 확인된 말을 아직 찾지 못했습니다.</p>'}
  ${player?`<h3>몸값</h3><p>${p.v?f(p.v):p.d?'현역 시절 이적료는 공식 자료를 확인한 뒤 추가할 예정입니다.':'은퇴했거나 최신 시장 가치를 확인하지 못했습니다.'}</p>`:''}
  ${p.now?`<h3>${p.d?'그 후':'요즘은'}</h3><p>${f(p.now)}</p>`:''}`;
  h+=`<div class="notes">${notes().replace('<details open>','<details >')}${PHOTO[id]?`<p style="margin:12px 0 0">사진: <a href="${esc(PHOTO[id].u)}" target="_blank" rel="noopener">${esc(PHOTO[id].by)}, ${esc(PHOTO[id].l)}</a>. 크기를 줄이고 잘랐습니다.</p>`:''}</div></div>`;ctx=keep;const d=$('#dlg');d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0}
