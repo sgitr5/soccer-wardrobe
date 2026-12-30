@@ -31,7 +31,7 @@ const waits=t=>{const l=t.re[t.re.length-1]||t;return !l.boss&&!l.mine};
 const locked=t=>t.sec&&!keys.get(t.i);
 // 펼친 글과 댓글. 평소에는 댓글과 답글을 접어 둔다
 const opened=new Set,full=new Set;
-const ic=n=>`<img src="img/${n}.webp?2" alt="" width="22" height="22">`,PEN=ic('pen'),BIN=ic('bin');
+const ic=d=>`<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">${d}</svg>`,PEN=ic('<path d="M12.3 4.2 4.6 11.9a2.6 2.6 0 0 0-.7 1.3l-.5 2.5a.8.8 0 0 0 .9.9l2.5-.5a2.6 2.6 0 0 0 1.3-.7l7.7-7.7a2.47 2.47 0 0 0-3.5-3.5ZM11 5.6 14.4 9"/>'),BIN=ic('<path d="M3.5 5.5h13M7.5 5.5V4.7A1.7 1.7 0 0 1 9.2 3h1.6a1.7 1.7 0 0 1 1.7 1.7v.8M5 5.5l.6 9.3A2.4 2.4 0 0 0 8 17h4a2.4 2.4 0 0 0 2.4-2.2L15 5.5M8.5 9v4.5M11.5 9v4.5"/>');
 // 글은 첫 줄만 보이고, 누르면 전체가 보인다. 한 줄에 다 보이면 누를 것이 없다
 const fold=x=>{const o=full.has(x.i),l=x.t.trim().split(/\s*\n\s*/);return `<button type="button" class="fbx fbfo" data-fb="fold" data-i="${x.i}" aria-expanded="${o}"${l.length>1?' data-ml="1"':''}><span>${esc(o?x.t:l.join(' '))}</span></button>`};
 const fit=()=>document.querySelectorAll('.fbfo').forEach(b=>{const e=b.firstChild;b.disabled=b.getAttribute('aria-expanded')!=='true'&&!b.dataset.ml&&e.scrollWidth<=e.clientWidth});
