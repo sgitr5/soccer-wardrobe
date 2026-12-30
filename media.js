@@ -425,6 +425,84 @@ const PHOTO={
 "by": "DHSgov",
 "l": "퍼블릭 도메인",
 "u": "https://commons.wikimedia.org/wiki/File:Jo%C3%A3o_Pedro,_2025_FIFA_Club_World_Cup_final_(54654843615).jpg"
+},
+"bell": {
+"f": "img/p/bell.webp",
+"by": "Bert Verhoeff for Anefo",
+"l": "CC0",
+"u": "https://commons.wikimedia.org/wiki/File:Colin_Bell_1969.jpg"
+},
+"best": {
+"f": "img/p/best.webp",
+"by": "Bert Verhoeff for Anefo",
+"l": "CC0",
+"u": "https://commons.wikimedia.org/wiki/File:George_best_1976.jpg"
+},
+"blanchflower": {
+"f": "img/p/blanchflower.webp",
+"by": "Anefo",
+"l": "CC0",
+"u": "https://commons.wikimedia.org/wiki/File:Danny_Blanchflower_(cropped2).jpg"
+},
+"debruyne": {
+"f": "img/p/debruyne.webp",
+"by": "Bryan Berlin",
+"l": "CC BY-SA 4.0",
+"u": "https://commons.wikimedia.org/wiki/File:Kevin_De_Bruyne_USMNT_v_Belgium_Mar_28_2026-64_(cropped).jpg"
+},
+"dsilva": {
+"f": "img/p/dsilva.webp",
+"by": "Кирилл Венедиктов",
+"l": "CC BY-SA 3.0",
+"u": "https://commons.wikimedia.org/wiki/File:David_Silva_2017.jpg"
+},
+"giggs": {
+"f": "img/p/giggs.webp",
+"by": "Дмитрий Голубович",
+"l": "CC BY-SA 3.0",
+"u": "https://commons.wikimedia.org/wiki/File:Ryan_Giggs_2015_(cropped).jpg"
+},
+"jspark": {
+"f": "img/p/jspark.webp",
+"by": "Korea.net / Korean Culture and Information Service",
+"l": "CC BY-SA 2.0",
+"u": "https://commons.wikimedia.org/wiki/File:Park_Ji-sung_G20_Seoul_Summit_Ambassador_(cropped).jpg"
+},
+"law": {
+"f": "img/p/law.webp",
+"by": "Danny Molyneux",
+"l": "CC BY 2.0",
+"u": "https://commons.wikimedia.org/wiki/File:Denis_Law_(4x5_cropped).jpg"
+},
+"robson": {
+"f": "img/p/robson.webp",
+"by": "Government of Thailand",
+"l": "CC BY 2.0",
+"u": "https://commons.wikimedia.org/wiki/File:Bryan_Robson_Thailand_2009-11-01_(2).jpg"
+},
+"schmeichel": {
+"f": "img/p/schmeichel.webp",
+"by": "Carlsberg",
+"l": "CC BY 3.0",
+"u": "https://commons.wikimedia.org/wiki/File:Peter_Schmeichel_2012-01-25_001.jpg"
+},
+"scholes": {
+"f": "img/p/scholes.webp",
+"by": "James Adams",
+"l": "CC BY 2.0",
+"u": "https://commons.wikimedia.org/wiki/File:P_Scholes.jpg"
+},
+"trautmann": {
+"f": "img/p/trautmann.webp",
+"by": "Jörg Zägel",
+"l": "CC BY-SA 4.0",
+"u": "https://commons.wikimedia.org/wiki/File:Bert_Trautmann,_Oktober_2010.jpg"
+},
+"zabaleta": {
+"f": "img/p/zabaleta.webp",
+"by": "Steindy",
+"l": "CC BY-SA 4.0",
+"u": "https://commons.wikimedia.org/wiki/File:Hertha_BSC_vs._West_Ham_United_20190731_(127).jpg"
 }
 };
 const CREST={"ac-milan": "img/crest/ac-milan.webp", "arsenal": "img/crest/arsenal.webp", "barcelona": "img/crest/barcelona.webp", "chelsea": "img/crest/chelsea.webp", "inter": "img/crest/inter.webp", "liverpool": "img/crest/liverpool.webp", "man-city": "img/crest/man-city.webp", "man-utd": "img/crest/man-utd.webp", "real-madrid": "img/crest/real-madrid.webp", "tottenham": "img/crest/tottenham.webp"};
