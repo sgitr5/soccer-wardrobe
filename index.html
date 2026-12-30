@@ -226,7 +226,7 @@ const newsAll=(id,tag)=>{const A=NEWS.filter(n=>n.d>=cut&&(!id||n.t===id)),B=(OL
 const isM=p=>/^감독/.test(p.r),isNow=(i,t)=>LIVE.manager[t.id]===i,posOf=p=>p.r.replace(/전 감독| · $/g,'').replace(/ · $/,'').replace(' · ','');
 const face=(i,p,t)=>PHOTO[i]?`<img src="${PHOTO[i].f}" alt="${p.n}" loading="lazy" decoding="async" width="420" height="525">`:bust(p,t);
 // 유나이티드 트리니티 동상의 세 사람
-const TRI=['best','law','charlton'],tri=i=>TRI.includes(i)?`<img class="tri" src="img/trinity-statue.webp" alt="유나이티드 트리니티 동상" title="유나이티드 트리니티 동상">`:'';
+const TRI=['best','law','charlton'],tri=i=>TRI.includes(i)?`<img class="tri" src="img/trinity-badge.webp" alt="유나이티드 트리니티 동상" title="유나이티드 트리니티 동상">`:'';
 const badge=(i,p,t)=>isM(p)?(isNow(i,t)?'<em class="bd now">현직 감독</em>':''):`<em class="bd">${posOf(p).replace('·','·<br>')}</em>`;
 // 선수 최근순: 지금 뛰는 선수(늦게 온 순) 다음에 떠난 선수(늦게 떠난 순). 유스 출신은 1군 데뷔 해
 const DEBUT={mainoo:2023,saka:2018,yamal:2023};
