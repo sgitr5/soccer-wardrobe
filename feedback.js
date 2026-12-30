@@ -30,8 +30,13 @@ const threads=()=>{const a=[],seen=new Set;for(const d of D.feedback){const m=d.
 const waits=t=>{const l=t.re[t.re.length-1]||t;return !l.boss&&!l.mine};
 const locked=t=>t.sec&&!keys.get(t.i);
 // 펼친 글과 댓글. 평소에는 댓글과 답글을 접어 둔다
-const opened=new Set;
-const msg=(x,to,n)=>`<p class="fbh">${x.sec&&!x.r?LOCK:''}<b>${x.boss?'운영자<img src="img/by-tomato.webp" alt="" width="22" height="22">':esc(who(x))}</b>${x.mine?'<span>내 글</span>':''}<time>${day.format(x.at)}</time>${x.e?`<span>${x.b?'운영자가 수정함':'수정됨'}</span>`:''}${x.mine||own?`<span class="fbo"><button type="button" class="fbt" data-fb="edit" data-i="${x.i}">고치기</button><button type="button" class="fbt" data-fb="del" data-i="${x.i}">${armed===x.i?'한 번 더 누르면 지워집니다':'지우기'}</button></span>`:''}</p><p class="fbx">${to?`<span class="fbat">@${esc(who(to))}</span> `:''}${x.t?esc(x.t):x.bad?'열 수 없는 글입니다.':'여는 중입니다.'}</p>${x.r&&(n||!ro)?`<p class="fbd">${n?`<button type="button" class="fbtg" data-fb="tg" data-i="${x.i}" aria-expanded="${opened.has(x.i)}">답글 ${n}</button>`:''}${ro?'':`<button type="button" class="fbt" data-fb="re" data-i="${x.i}">답글 쓰기</button>`}</p>`:''}`;
+const opened=new Set,full=new Set;
+const ic=n=>`<img src="img/${n}.webp" alt="" width="28" height="28">`,PEN=ic('pen'),BIN=ic('bin');
+// 글은 첫 줄만 보이고, 누르면 전체가 보인다. 한 줄에 다 보이면 누를 것이 없다
+const fold=x=>{const o=full.has(x.i),l=x.t.trim().split('\n');return `<button type="button" class="fbx fbfo" data-fb="fold" data-i="${x.i}" aria-expanded="${o}"${l.length>1?' data-ml="1"':''}><span>${esc(o?x.t:l[0])}</span></button>`};
+const fit=()=>document.querySelectorAll('.fbfo').forEach(b=>{const e=b.firstChild;b.disabled=b.getAttribute('aria-expanded')!=='true'&&!b.dataset.ml&&e.scrollWidth<=e.clientWidth});
+addEventListener('resize',fit);document.fonts?.ready.then(fit);
+const msg=(x,to,n)=>`<p class="fbh">${x.sec&&!x.r?LOCK:''}<b>${x.boss?'운영자<img src="img/by-tomato.webp" alt="" width="22" height="22">':esc(who(x))}</b>${x.mine?'<span>내 글</span>':''}<time>${day.format(x.at)}</time>${x.e?`<span>${x.b?'운영자가 수정함':'수정됨'}</span>`:''}${x.mine||own?`<span class="fbo"><button type="button" class="fbt" data-fb="edit" data-i="${x.i}" aria-label="수정" title="수정">${PEN}</button><button type="button" class="fbt" data-fb="del" data-i="${x.i}" ${armed===x.i?'':'aria-label="삭제" title="삭제"'}>${armed===x.i?'한 번 더 누르면 지워집니다':BIN}</button></span>`:''}</p>${!x.r&&x.t?fold(x):`<p class="fbx">${to?`<span class="fbat">@${esc(who(to))}</span> `:''}${x.t?esc(x.t):x.bad?'열 수 없는 글입니다.':'여는 중입니다.'}</p>`}${x.r&&(n||!ro)?`<p class="fbd">${n?`<button type="button" class="fbtg" data-fb="tg" data-i="${x.i}" aria-expanded="${opened.has(x.i)}">답글 ${n}</button>`:''}${ro?'':`<button type="button" class="fbt" data-fb="re" data-i="${x.i}">답글 쓰기</button>`}</p>`:''}`;
 const LOCK='<img class="lk" src="img/shh.webp" alt="비밀글" title="비밀글" width="24" height="24">';
 const gate=t=>`<p class="fbh"><b class="fbl">${LOCK}</b>${t.mine?'<span>내 글</span>':''}<time>${day.format(t.at)}</time></p><form novalidate class="fbf fbg" data-k="open" data-i="${t.i}"><div><input name="p" type="password" maxlength="40" autocomplete="off" aria-label="비밀번호" placeholder="비밀번호"><button class="fbb" type="submit">열기</button></div><p class="fbm" role="status"></p></form>`;
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
@@ -49,7 +54,7 @@ function show(){const l=$('#fbl');const ts=threads(),wn=own?ts.filter(waits).len
   const by=new Map(t.re.map(x=>[x.i,x])),top=t.re.filter(x=>!by.has(x.q)||x.q===x.i);
   keyed(r,top,()=>{const e=document.createElement('div');e.innerHTML='<div></div><div class="fbrr"></div><div class="fbq"></div>';return e},(q,x)=>{q.classList.toggle('boss',x.boss);const sub=t.re.filter(y=>y.q===x.i&&y!==x);cell(q.children[0],x,null,sub.length);q.children[1].hidden=!opened.has(x.i);
    keyed(q.children[1],sub,()=>document.createElement('div'),(z,y)=>cell(z,y,y.a!==x.i&&by.get(y.a)));if(no)q.children[2].replaceChildren()});
-  if(no)a.replaceChildren();else if(!a.firstChild)a.innerHTML=cform(t.i)})}
+  if(no)a.replaceChildren();else if(!a.firstChild)a.innerHTML=cform(t.i)});fit()}
 const late=()=>{if(state==='load'){state='late';show()}};
 // 운영자인지 다시 정한다. 운영자 문서가 아직 없으면 적어 보는데, 규칙이 운영자의 것만 받는다
 const role=async()=>{if(lost&&me){lost=false;try{await db.doc('site/owner').set({id:me});boss=me}catch{}}
@@ -90,10 +95,10 @@ const unlock=async(f,m)=>{const x=find(f.dataset.i);if(!x)return;m.textContent='
  if(!f.p.value){m.textContent='비밀번호를 적어 주세요.';return f.p.focus()}
  if(typeof x.s!=='string')return m.textContent='열 수 없는 글입니다.';
  const k=await toKey(await derive(f.p.value,x.s));try{await unseal(k,x.i,x.x)}catch{m.textContent='비밀번호가 맞지 않습니다.';f.p.select();return}
- keys.set(x.i,k);show()};
+ keys.set(x.i,k);full.add(x.i);show()};
 const edit=async(f,m)=>{const t=f.t.value.trim(),x=find(f.dataset.i),cellOf=f.parentNode;if(!t){m.textContent='내용을 적어 주세요.';return f.t.focus()}if(!x){m.textContent='이미 지워진 글입니다.';return}
  if(t!==x.t){m.textContent='저장하는 중입니다.';const k=x.sec&&keys.get(x.r||x.i);if(x.sec&&!k)return;const w=k?{x:await seal(k,x.i,{t,n:x.n})}:{t};await save('feedback',x.d,a=>a.map(y=>{if(y?.i!==x.i)return y;const z={...y,...w,e:new Date().toISOString()};if(own&&!x.mine)z.b=1;else delete z.b;return z}))}
- redraw(cellOf);cellOf.querySelector('[data-fb=edit]')?.focus()};
+ full.add(x.i);redraw(cellOf);cellOf.querySelector('[data-fb=edit]')?.focus()};
 const secret=f=>f.querySelectorAll('.fbp').forEach(e=>{e.hidden=!f.s.checked;if(e.matches('label'))f.p.required=f.s.checked});
 document.addEventListener('change',e=>{if(e.target.matches('.fbf [name=s]'))secret(e.target.form)});
 document.addEventListener('input',e=>{const f=e.target.form;if(f?.matches('.fbf')&&!busy)f.querySelector('.fbm').textContent=''});
@@ -103,6 +108,7 @@ document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('.fb
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-fb]');if(!b)return;const k=b.dataset.fb,i=b.dataset.i;
  if(k==='in'){const m=b.parentNode.querySelector('.fbm');m.textContent='';api.login().catch(q=>{if(!/popup-closed|cancelled/.test(q?.code))m.textContent=/popup-blocked/.test(q?.code)?'로그인 창이 막혔습니다. 팝업을 허용한 뒤 다시 눌러 주세요.':'로그인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'})}
  else if(k==='out')api.logout();
+ else if(k==='fold'){if(!String(getSelection())){if(!full.delete(i))full.add(i);show();refocus(i,'fold')}}
  else if(k==='tg'){const op=!opened.delete(i);if(op)opened.add(i);show();refocus(i,'tg');const x=op&&find(i);if(x&&!x.r&&!x.re.length)b.closest('article').querySelector('.fba textarea')?.focus()}
  else if(k==='re'){const x=find(i),t=b.closest('article').dataset.id,q=b.closest('.fbr>div');if(!x)return;const s=q.children[2];s.innerHTML=cform(t,q.dataset.id,x);s.querySelector('textarea').focus()}
  else if(k==='cancel'){const f=b.closest('form'),i=f.dataset.a;f.remove();refocus(i,'re')}
