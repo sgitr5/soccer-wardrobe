@@ -503,6 +503,54 @@ const PHOTO={
 "by": "Steindy",
 "l": "CC BY-SA 4.0",
 "u": "https://commons.wikimedia.org/wiki/File:Hertha_BSC_vs._West_Ham_United_20190731_(127).jpg"
+},
+"callaghan": {
+"f": "img/p/callaghan.webp",
+"by": "Rebecca Boardman",
+"l": "CC BY 2.0",
+"u": "https://commons.wikimedia.org/wiki/File:LFC_Legends_-_FA_Cup_Final_1974_(25633138964).jpg"
+},
+"jennings": {
+"f": "img/p/jennings.webp",
+"by": "VEO15",
+"l": "CC BY-SA 4.0",
+"u": "https://commons.wikimedia.org/wiki/File:Pat_Jennings_(2018).jpg"
+},
+"keane": {
+"f": "img/p/keane.webp",
+"by": "Irish Defence Forces from Ireland",
+"l": "CC BY 2.0",
+"u": "https://commons.wikimedia.org/wiki/File:Roy_keane_2014.jpg"
+},
+"ledley": {
+"f": "img/p/ledley.webp",
+"by": "John Dobson",
+"l": "CC BY-SA 2.0",
+"u": "https://commons.wikimedia.org/wiki/File:Ledley_King.jpg"
+},
+"ljungberg": {
+"f": "img/p/ljungberg.webp",
+"by": "Ludovic Péron",
+"l": "CC BY-SA 3.0",
+"u": "https://commons.wikimedia.org/wiki/File:Football_against_poverty_2014_-_Fredrik_Ljungberg.jpg"
+},
+"perryman": {
+"f": "img/p/perryman.webp",
+"by": "Marcel Antonisse / Anefo",
+"l": "CC0",
+"u": "https://commons.wikimedia.org/wiki/File:Steve_Perryman_(1981).jpg"
+},
+"rush": {
+"f": "img/p/rush.webp",
+"by": "Bernard Chan",
+"l": "CC BY 2.0",
+"u": "https://commons.wikimedia.org/wiki/File:Ian_Rush_2012.jpg"
+},
+"seaman": {
+"f": "img/p/seaman.webp",
+"by": "Christophe95",
+"l": "CC BY-SA 3.0",
+"u": "https://commons.wikimedia.org/wiki/File:David_Seaman.jpg"
 }
 };
 const CREST={"ac-milan": "img/crest/ac-milan.webp", "arsenal": "img/crest/arsenal.webp", "barcelona": "img/crest/barcelona.webp", "chelsea": "img/crest/chelsea.webp", "inter": "img/crest/inter.webp", "liverpool": "img/crest/liverpool.webp", "man-city": "img/crest/man-city.webp", "man-utd": "img/crest/man-utd.webp", "real-madrid": "img/crest/real-madrid.webp", "tottenham": "img/crest/tottenham.webp"};

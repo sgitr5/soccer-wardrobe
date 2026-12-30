@@ -174,7 +174,7 @@ html[lang=zh-CN] body,html[lang=zh-CN] :is(sup button,.next .vs i,.tl strong i){
 <dialog id="ask" aria-labelledby="askh"></dialog>
 <div id="pop" hidden></div>
 <script src="data.js?v=c11c86ec"></script>
-<script src="media.js?v=90739a63"></script>
+<script src="media.js?v=2528f116"></script>
 <script type="module">
 // 옛 Safari(iOS 15.3 이하)에는 dialog 기능이 없어 같은 동작을 넣어 준다
 for(const d of document.querySelectorAll('dialog'))if(!d.showModal){d.classList.add('pf');Object.defineProperty(d,'open',{get:()=>d.hasAttribute('open')});d.showModal=()=>d.setAttribute('open','');d.close=()=>{d.removeAttribute('open');d.dispatchEvent(new Event('close'))};addEventListener('keydown',e=>{if(e.key==='Escape'&&d.open)d.close()});document.addEventListener('click',e=>{if(d.open&&e.target===document.documentElement)d.close()})}
