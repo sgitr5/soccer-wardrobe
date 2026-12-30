@@ -57,7 +57,7 @@ function show(){const l=$('#fbl');const ts=threads(),wn=own?ts.filter(waits).len
  $('#fbs').textContent=state==='load'?'글을 불러오는 중입니다.':state==='late'?'글을 불러오지 못하고 있습니다. 연결되면 바로 나타납니다.':state==='none'?(fire?'지금은 의견을 불러올 수 없습니다. 잠시 뒤 다시 열어 주세요.':'지금은 의견을 쓰거나 볼 수 없습니다. Claude에 로그인한 뒤 다시 열어 주세요.'):no&&!fire?'지금 권한으로는 글을 읽을 수만 있습니다. 쓰려면 운영자에게 초대를 요청해 주세요.':wn?`답변을 기다리는 글이 ${wn}개 있습니다.`:ts.length?'':'아직 올라온 글이 없습니다. 첫 의견을 남겨 주세요.';
  keyed(l,ts,()=>{const e=document.createElement('article');e.innerHTML='<div></div><button type="button" class="fbtg fbct" data-fb="tg"></button><div class="fbr"></div><div class="fba"></div>';return e},(e,t)=>{const [h,n,r,a]=e.children;
   if(locked(t)){put(h,gate(t));n.textContent='';r.replaceChildren();a.replaceChildren();return}
-  cell(h,t);n.textContent=t.re.length?`댓글 ${t.re.length}`:'';n.dataset.i=t.i;const op=opened.has(t.i);n.setAttribute('aria-expanded',op);r.hidden=!op;
+  cell(h,t);n.textContent=`댓글 ${t.re.length}`;n.disabled=no&&!t.re.length;n.dataset.i=t.i;const op=opened.has(t.i);n.setAttribute('aria-expanded',op);r.hidden=a.hidden=!op;
   const by=new Map(t.re.map(x=>[x.i,x])),top=t.re.filter(x=>!by.has(x.q)||x.q===x.i);
   keyed(r,top,()=>{const e=document.createElement('div');e.innerHTML='<div></div><div class="fbq"></div><button type="button" class="fbtg" data-fb="tg"></button><div class="fbrr"></div>';return e},(q,x)=>{q.classList.toggle('boss',x.boss);const [c,w,g,z]=q.children,sub=t.re.filter(y=>y.q===x.i&&y!==x),o=opened.has(x.i);cell(c,x);rebox(w,t.i,x.i,x);
    g.textContent=sub.length?`답글 ${sub.length}`:'';g.dataset.i=x.i;g.setAttribute('aria-expanded',o);z.hidden=!o;
