@@ -173,7 +173,7 @@ html[lang=zh-CN] body,html[lang=zh-CN] :is(sup button,.next .vs i,.tl strong i){
 <dialog id="dlg" aria-label="인물 프로필"></dialog>
 <dialog id="ask" aria-labelledby="askh"></dialog>
 <div id="pop" hidden></div>
-<script src="data.js?v=f91a8ae7"></script>
+<script src="data.js?v=09608114"></script>
 <script src="media.js?v=90739a63"></script>
 <script type="module">
 // 옛 Safari(iOS 15.3 이하)에는 dialog 기능이 없어 같은 동작을 넣어 준다
@@ -181,7 +181,7 @@ for(const d of document.querySelectorAll('dialog'))if(!d.showModal){d.classList.
 let LIVE;try{LIVE=await(await fetch("live.json",{cache:"no-cache"})).json()}catch(e){document.getElementById("app").innerHTML='<p class="w">경기 정보를 불러오지 못했습니다. 새로고침해 주세요.</p>'}
 if(LIVE){
 const NEWS=LIVE.news;Object.assign(SRC,LIVE.src);for(const t of TEAMS)Object.assign(t,LIVE.teams[t.id]);
-let P=null,OLD=null;const needP=async()=>{if(P)return;const q=(await import('./people.js?v=e6da1daa')).P;for(const k in LIVE.people)if(q[k])Object.assign(q[k],LIVE.people[k]);P=q};
+let P=null,OLD=null;const needP=async()=>{if(P)return;const q=(await import('./people.js?v=47223bf4')).P;for(const k in LIVE.people)if(q[k])Object.assign(q[k],LIVE.people[k]);P=q};
 // 현재 선수단: 보는 팀의 것만 불러온다
 const SQ={},needS=async id=>{if(!SQ[id])try{const r=await fetch(`squad/${id}.json`);if(r.ok)SQ[id]=await r.json()}catch{}};
 const GR=['골키퍼','수비수','미드필더','공격수'],SQS={'man-utd':'{musq}{fmsqmu}','man-city':'{mcsq}{plnum}{fmsqmc}',tottenham:'{spsq}{fmsqsp}',arsenal:'{plnum}{uefaar}{fmsqar}',liverpool:'{plnum}{fmsqli}',chelsea:'{plnum}{fmsqch}',barcelona:'{basq}{fmsqba}','real-madrid':'{rmsq}{fmsqrm}',inter:'{insq}{fmsqin}','ac-milan':'{acsq}{fmsqac}'};
