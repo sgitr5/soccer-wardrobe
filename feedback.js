@@ -6,7 +6,7 @@ const MAX=1000,$=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/
 const day={format:t=>stamp(t)};
 // claude.ai 밖(GitHub Pages)에서는 Firebase를 쓴다
 const fire=!window.claude&&(location.hostname.endsWith('.github.io')||!!window.FIRE);
-let api=null,unsec=null,lost=false,db,me=null,own=false,can=null,boss=null,D={feedback:[],secret:[]},state='load',started,dot=()=>{},busy=false,armed=null;
+let api=null,unsec=null,lost=false,db,me=null,own=false,can=null,boss=null,D={feedback:[],secret:[]},state='load',started,dot=()=>{},busy=false;
 const nick=v=>{try{if(v===undefined)return localStorage.getItem('nick')||'';localStorage.setItem('nick',v)}catch{return''}};
 const enc=new TextEncoder,b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const derive=async(pw,s)=>crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(s),iterations:600000},await crypto.subtle.importKey('raw',enc.encode(pw.trim().normalize()),'PBKDF2',false,['deriveBits']),256);
@@ -31,14 +31,18 @@ const waits=t=>{const l=t.re[t.re.length-1]||t;return !l.boss&&!l.mine};
 const locked=t=>t.sec&&!keys.get(t.i);
 // 펼친 글과 댓글. 평소에는 댓글과 답글을 접어 둔다
 const opened=new Set,full=new Set;
-const ic=n=>`<img src="img/${n}.webp" alt="" width="28" height="28">`,PEN=ic('pen'),BIN=ic('bin');
+const ic=n=>`<img src="img/${n}.webp?2" alt="" width="22" height="22">`,PEN=ic('pen'),BIN=ic('bin');
 // 글은 첫 줄만 보이고, 누르면 전체가 보인다. 한 줄에 다 보이면 누를 것이 없다
 const fold=x=>{const o=full.has(x.i),l=x.t.trim().split('\n');return `<button type="button" class="fbx fbfo" data-fb="fold" data-i="${x.i}" aria-expanded="${o}"${l.length>1?' data-ml="1"':''}><span>${esc(o?x.t:l[0])}</span></button>`};
 const fit=()=>document.querySelectorAll('.fbfo').forEach(b=>{const e=b.firstChild;b.disabled=b.getAttribute('aria-expanded')!=='true'&&!b.dataset.ml&&e.scrollWidth<=e.clientWidth});
 addEventListener('resize',fit);document.fonts?.ready.then(fit);
-const msg=(x,to,n)=>`<p class="fbh">${x.sec&&!x.r?LOCK:''}<b>${x.boss?'운영자<img src="img/by-tomato.webp" alt="" width="22" height="22">':esc(who(x))}</b>${x.mine?'<span>내 글</span>':''}<time>${day.format(x.at)}</time>${x.e?`<span>${x.b?'운영자가 수정함':'수정됨'}</span>`:''}${x.mine||own?`<span class="fbo"><button type="button" class="fbt" data-fb="edit" data-i="${x.i}" aria-label="수정" title="수정">${PEN}</button><button type="button" class="fbt" data-fb="del" data-i="${x.i}" ${armed===x.i?'':'aria-label="삭제" title="삭제"'}>${armed===x.i?'한 번 더 누르면 지워집니다':BIN}</button></span>`:''}</p>${!x.r&&x.t?fold(x):`<p class="fbx">${to?`<span class="fbat">@${esc(who(to))}</span> `:''}${x.t?esc(x.t):x.bad?'열 수 없는 글입니다.':'여는 중입니다.'}</p>`}${x.r&&(n||!ro)?`<p class="fbd">${n?`<button type="button" class="fbtg" data-fb="tg" data-i="${x.i}" aria-expanded="${opened.has(x.i)}">답글 ${n}</button>`:''}${ro?'':`<button type="button" class="fbt" data-fb="re" data-i="${x.i}">답글 쓰기</button>`}</p>`:''}`;
+const msg=(x,to,n)=>`<p class="fbh">${x.sec&&!x.r?LOCK:''}<b>${x.boss?'운영자<img src="img/by-tomato.webp" alt="" width="22" height="22">':esc(who(x))}</b>${x.mine?'<span>내 글</span>':''}<time>${day.format(x.at)}</time>${x.e?`<span>${x.b?'운영자가 수정함':'수정됨'}</span>`:''}${x.mine||own?`<span class="fbo"><button type="button" class="fbt" data-fb="edit" data-i="${x.i}" aria-label="수정" title="수정">${PEN}</button><button type="button" class="fbt" data-fb="del" data-i="${x.i}" aria-label="삭제" title="삭제">${BIN}</button></span>`:''}</p>${!x.r&&x.t?fold(x):`<p class="fbx">${to?`<span class="fbat">@${esc(who(to))}</span> `:''}${x.t?esc(x.t):x.bad?'열 수 없는 글입니다.':'여는 중입니다.'}</p>`}${x.r&&(n||!ro)?`<p class="fbd">${n?`<button type="button" class="fbtg" data-fb="tg" data-i="${x.i}" aria-expanded="${opened.has(x.i)}">답글 ${n}</button>`:''}${ro?'':`<button type="button" class="fbt" data-fb="re" data-i="${x.i}">답글 쓰기</button>`}</p>`:''}`;
 const LOCK='<img class="lk" src="img/shh.webp" alt="비밀글" title="비밀글" width="24" height="24">';
-const gate=t=>`<p class="fbh"><b class="fbl">${LOCK}</b>${t.mine?'<span>내 글</span>':''}<time>${day.format(t.at)}</time></p><form novalidate class="fbf fbg" data-k="open" data-i="${t.i}"><div><input name="p" type="password" maxlength="40" autocomplete="off" aria-label="비밀번호" placeholder="비밀번호"><button class="fbb" type="submit">열기</button></div><p class="fbm" role="status"></p></form>`;
+const gate=t=>`<p class="fbh"><b class="fbl">${LOCK}</b>${t.mine?'<span>내 글</span>':''}<time>${day.format(t.at)}</time></p><button type="button" class="fbt" data-fb="lock" data-i="${t.i}">비밀번호로 열기</button>`;
+// 삭제 확인과 비밀번호 입력 팝업
+const ask=(k,i,h,p,ok)=>{const d=$('#ask');d.innerHTML=`<form novalidate class="fbf" data-k="${k}" data-i="${i}"><h2 id="askh">${h}</h2>${p}<p class="fbm" role="status"></p><div class="askb"><button type="button" class="fbb no" data-fb="no">취소</button><button class="fbb" type="submit">${ok}</button></div></form>`;d.showModal();d.querySelector(k==='open'?'input':'.no').focus()};
+const shut=()=>{const d=$('#ask');if(d.open)d.close()};
+$('#ask').addEventListener('click',e=>{if(e.target===e.currentTarget)shut()});addEventListener('hashchange',shut);
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 const find=i=>threads().flatMap(t=>[t,...t.re]).find(x=>x.i===i);
 // 글마다 자리를 하나씩 두고 바뀐 것만 고친다. 고치는 중인 글은 건드리지 않는다
@@ -95,7 +99,9 @@ const unlock=async(f,m)=>{const x=find(f.dataset.i);if(!x)return;m.textContent='
  if(!f.p.value){m.textContent='비밀번호를 적어 주세요.';return f.p.focus()}
  if(typeof x.s!=='string')return m.textContent='열 수 없는 글입니다.';
  const k=await toKey(await derive(f.p.value,x.s));try{await unseal(k,x.i,x.x)}catch{m.textContent='비밀번호가 맞지 않습니다.';f.p.select();return}
- keys.set(x.i,k);full.add(x.i);show()};
+ keys.set(x.i,k);full.add(x.i);show();shut();refocus(x.i,'fold')};
+const del=async(f,m)=>{const x=find(f.dataset.i);if(!x)return shut();m.textContent='삭제하는 중입니다.';
+ try{await save('feedback',x.d,a=>a.filter(y=>y?.i!==x.i));if(x.sec&&!x.r)await save('secret',x.d,a=>a.filter(y=>y?.i!==x.i));shut();show()}catch{m.textContent='삭제하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}};
 const edit=async(f,m)=>{const t=f.t.value.trim(),x=find(f.dataset.i),cellOf=f.parentNode;if(!t){m.textContent='내용을 적어 주세요.';return f.t.focus()}if(!x){m.textContent='이미 지워진 글입니다.';return}
  if(t!==x.t){m.textContent='저장하는 중입니다.';const k=x.sec&&keys.get(x.r||x.i);if(x.sec&&!k)return;const w=k?{x:await seal(k,x.i,{t,n:x.n})}:{t};await save('feedback',x.d,a=>a.map(y=>{if(y?.i!==x.i)return y;const z={...y,...w,e:new Date().toISOString()};if(own&&!x.mine)z.b=1;else delete z.b;return z}))}
  full.add(x.i);redraw(cellOf);cellOf.querySelector('[data-fb=edit]')?.focus()};
@@ -104,7 +110,7 @@ document.addEventListener('change',e=>{if(e.target.matches('.fbf [name=s]'))secr
 document.addEventListener('input',e=>{const f=e.target.form;if(f?.matches('.fbf')&&!busy)f.querySelector('.fbm').textContent=''});
 document.addEventListener('submit',async e=>{const f=e.target;if(!f.matches('.fbf'))return;e.preventDefault();const m=f.querySelector('.fbm'),b=f.querySelector('.fbb');if(busy)return;
  if(!db||(!me&&f.dataset.k!=='open')){m.textContent='아직 연결 중입니다. 잠시 뒤 다시 눌러 주세요.';return}
- busy=true;b.disabled=true;try{await({new:post,open:unlock,edit})[f.dataset.k](f,m)}catch(q){m.textContent=why(q)}finally{busy=false;b.disabled=false}});
+ busy=true;b.disabled=true;try{await({new:post,open:unlock,edit,del})[f.dataset.k](f,m)}catch(q){m.textContent=why(q)}finally{busy=false;b.disabled=false}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-fb]');if(!b)return;const k=b.dataset.fb,i=b.dataset.i;
  if(k==='in'){const m=b.parentNode.querySelector('.fbm');m.textContent='';api.login().catch(q=>{if(!/popup-closed|cancelled/.test(q?.code))m.textContent=/popup-blocked/.test(q?.code)?'로그인 창이 막혔습니다. 팝업을 허용한 뒤 다시 눌러 주세요.':'로그인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'})}
  else if(k==='out')api.logout();
@@ -114,9 +120,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-fb]'
  else if(k==='cancel'){const f=b.closest('form'),i=f.dataset.a;f.remove();refocus(i,'re')}
  else if(k==='edit'){const x=find(i),c=b.closest('.fbh').parentNode;if(!x)return;c._h=null;c.innerHTML=`<form novalidate class="fbf" data-k="edit" data-i="${i}"><label><span>글 고치기</span><textarea name="t" rows="4" maxlength="${MAX}" required>${esc(x.t)}</textarea></label><div><button class="fbb" type="submit">저장</button><button type="button" class="fbt" data-fb="undo">취소</button></div><p class="fbm" role="status"></p></form>`;const q=c.querySelector('textarea');q.focus();q.setSelectionRange(q.value.length,q.value.length)}
  else if(k==='undo'){const c=b.closest('form').parentNode;redraw(c);c.querySelector('[data-fb=edit]')?.focus()}
- else if(k==='del'){if(armed!==i){armed=i;show();$(`[data-fb=del][data-i="${i}"]`)?.focus();setTimeout(()=>{if(armed===i&&!busy){armed=null;show()}},5000);return}
-  const x=find(i);if(busy||!x)return;busy=true;b.textContent='지우는 중';
-  try{await save('feedback',x.d,m=>m.filter(y=>y?.i!==i));if(x.sec&&!x.r)await save('secret',x.d,m=>m.filter(y=>y?.i!==i))}catch{$('#fbs').textContent='지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}finally{busy=false;armed=null;show()}}});
+ else if(k==='del'){const x=find(i);if(x&&!busy)ask('del',i,'정말 삭제할까요?',`<p class="sub">삭제하면 되돌릴 수 없습니다.${x.re?.length?' 달린 댓글도 함께 보이지 않게 됩니다.':''}</p>`,'삭제')}
+ else if(k==='lock')ask('open',i,'비밀글 열기','<label><span>비밀번호</span><input name="p" type="password" maxlength="40" autocomplete="off"></label>','열기');
+ else if(k==='no')shut()});
 export const mount=()=>{start();show()};
 // 글 쓴 때: yyyy.mm.dd 오전 hh:mm (한국 시간)
 function stamp(t){const d=new Date(new Date(t).getTime()+324e5),z=n=>String(n).padStart(2,'0'),h=d.getUTCHours(),c=z(h%12||12)+':'+z(d.getUTCMinutes()),l=document.documentElement.lang,e=l==='en',ap=l==='zh-CN'?['上午','下午']:['오전','오후'];
