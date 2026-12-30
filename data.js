@@ -158,6 +158,7 @@ wec:["위키백과(영문)","El Clásico","https://en.wikipedia.org/wiki/El_Cl%C
 wdm:["위키백과(영문)","Derby della Madonnina","https://en.wikipedia.org/wiki/Derby_della_Madonnina","백과"],
 beinriv:["beIN 스포츠","2026/27 주요 라이벌전 일정","https://www.beinsports.com/en-us/soccer/articles/when-are-the-biggest-european-football-rivalries-in-the-2026-27-season-2026-08-24","언론"],
 tempo:["템포","밀란 3-1 인테르 (2026년 10월)","https://en.tempo.co/read/2122760/ac-milan-beat-inter-3-1-to-win-first-derby-della-madonnina-of-season","언론"],
+trinity:["아트 UK","유나이티드 트리니티 (필립 잭슨, 2008)","https://artuk.org/discover/artworks/united-trinity-256767","미술 기관"],
 mubest:["맨체스터 유나이티드","선수 소개: 조지 베스트","https://www.manutd.com/en/players-and-staff/detail/george-best","구단 공식"],
 mulaw:["맨체스터 유나이티드","선수 소개: 데니스 로","https://www.manutd.com/en/players-and-staff/detail/denis-law","구단 공식"],
 wklaw:["위키백과(영문)","Denis Law","https://en.wikipedia.org/wiki/Denis_Law","백과"],
